@@ -815,7 +815,7 @@ LIBFAUST_API bool CisSigAssertBounds(Tree t, Tree* s1_aux, Tree* s2_aux, Tree* s
     if (isSigAssertBounds(t, s1, s2, s3)) {
         *s1_aux = s1;
         *s2_aux = s2;
-        *s2_aux = s2;
+        *s3_aux = s3;
         return true;
     } else {
         return false;

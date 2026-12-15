@@ -11,7 +11,7 @@ else
 SHARED_LIBFAUST ?= $(LIB)/libfaust.so
 endif
 
-.PHONY: all clean clean-api help api-info check-shared-api check-signal-api check-box-api check-signal-c-api check-box-c-api check-api-sequence check-signal-c-attach check-aux-files-sequence check-aux-files-vptr
+.PHONY: all clean clean-api help api-info check-shared-api check-signal-api check-box-api check-signal-c-api check-box-c-api check-api-sequence check-signal-c-attach check-signal-c-assertbounds check-aux-files-sequence check-aux-files-vptr
 .SECONDARY: signal-api-references.inc box-api-references.inc signal-c-api-references.inc box-c-api-references.inc
 
 DESTDIR ?=
@@ -43,7 +43,7 @@ signal-api-test box-api-test signal-c-api-test box-c-api-test: %-api-test: %-api
 api-sequence-test: api-sequence-test.cpp $(SHARED_LIBFAUST) Makefile | api-info
 	$(CXX) $(CXXFLAGS) -std=c++11 -I"$(INC)" $< "$(SHARED_LIBFAUST)" -Wl,-rpath,"$(abspath $(LIB))" $(LDFLAGS) -o $@
 
-signal-c-attach-test: signal-c-attach-test.c $(SHARED_LIBFAUST) Makefile | api-info
+signal-c-attach-test signal-c-assertbounds-test: %: %.c $(SHARED_LIBFAUST) Makefile | api-info
 	$(CC) $(CFLAGS) -std=c11 -I"$(INC)" $< "$(SHARED_LIBFAUST)" -Wl,-rpath,"$(abspath $(LIB))" $(LDFLAGS) -o $@
 
 %-api-references.inc: $(INC)/faust/dsp/libfaust-%.h generate-api-references.py
@@ -73,7 +73,10 @@ check-box-c-api: box-c-api-test
 check-signal-c-attach: signal-c-attach-test
 	./signal-c-attach-test
 
-check-shared-api: check-signal-api check-box-api check-signal-c-api check-box-c-api check-signal-c-attach
+check-signal-c-assertbounds: signal-c-assertbounds-test
+	./signal-c-assertbounds-test
+
+check-shared-api: check-signal-api check-box-api check-signal-c-api check-box-c-api check-signal-c-attach check-signal-c-assertbounds
 
 # Successive compilations in one context against each compilation in a fresh process : the
 # same refusals and the same generated code.
@@ -132,7 +135,7 @@ install:
 	([ -e signal-test ]) && cp signal-test $(prefix)/bin
 
 clean-api:
-	rm -f signal-api-test box-api-test signal-c-api-test box-c-api-test api-sequence-test signal-c-attach-test signal-api-references.inc box-api-references.inc signal-c-api-references.inc box-c-api-references.inc
+	rm -f signal-api-test box-api-test signal-c-api-test box-c-api-test api-sequence-test signal-c-attach-test signal-c-assertbounds-test signal-api-references.inc box-api-references.inc signal-c-api-references.inc box-c-api-references.inc
 	rm -f aux-files-sequence-test aux-seq.txt aux-fresh.txt vptr/libfaust.a vptr/*_code_container.cpp.o vptr/aux-files-sequence-test
 
 clean: clean-api
@@ -145,6 +148,7 @@ help:
 	@echo "  check-signal-api / check-box-api - check one public API"
 	@echo "  check-api-sequence - successive compilations in one context against fresh processes"
 	@echo "  check-signal-c-attach - check C Signal API attach operands against shared libfaust"
+	@echo "  check-signal-c-assertbounds - check C Signal API assertbounds operands against shared libfaust"
 	@echo "  check-aux-files-sequence - repeated generateAuxFilesFromString -o calls in one context against fresh processes"
 	@echo "  check-aux-files-vptr - the same calls, backend containers built with -fsanitize=vptr"
 	@echo "  clean-api - remove API test executables and generated references"

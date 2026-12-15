@@ -768,6 +768,9 @@ each API. No missing export is an accepted failure.
 `CsigAttach` preserves distinct constant operands and forwards an input as
 its first operand. Both checks must pass; the C++ signature checks alone
 cannot detect a swapped or duplicated operand in this wrapper.
+`signal-c-assertbounds-test.c`, a sixth client in C, checks that
+`CisSigAssertBounds` returns its three operands: the two bounds and the
+bounded signal.
 
 From the repository root:
 
@@ -788,13 +791,14 @@ left from an older build fails on what it does not know yet. Override `SHARED_LI
 select a different shared-library filename explicitly. Match any required
 SDK/deployment flags through `CXXFLAGS`/`LDFLAGS`.
 
-`clean-api` removes the five clients, `api-sequence-test`, and the
+`clean-api` removes the six clients, `api-sequence-test`, and the
 generated reference files; use it before changing the library, headers or build options.
 `check-signal-api`, `check-box-api`, `check-signal-c-api`,
-`check-box-c-api` and `check-signal-c-attach` can run separately, but the
+`check-box-c-api`, `check-signal-c-attach` and
+`check-signal-c-assertbounds` can run separately, but the
 combined gate is required for interface changes. Run with `-k` so a failure
 of one client does not prevent the others from being checked. Record the
-five client results and the signature counts of the first four (160, 229,
+six client results and the signature counts of the first four (160, 229,
 147 and 192 at `515b25417`); these are link and constructor checks, not
 impulse-program comparisons.
 
